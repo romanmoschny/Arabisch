@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href='data:application/manifest+json,{"name":"Arabisch Kurse","short_name":"Arabisch","start_url":".","display":"standalone","background_color":"%23FDFCF8","theme_color":"%232A1A5C","icons":[{"src":"data:image/svg%2Bxml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%232A1A5C%27/%3E%3Ctext y=%27350%27 x=%27256%27 text-anchor=%27middle%27 font-size=%27300%27 fill=%27white%27 font-family=%27serif%27%3E%D8%AC%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232A1A5C'/><text y='68' x='50' text-anchor='middle' font-size='58' fill='white' font-family='serif'>&#x62C;</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--arscale:1;--uibright:1;--arf:'Noto Sans Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;--c:#2A1A5C;--ink:#0D0B09;--cr:#F6F4F0;--sa:#E8E0D0;--mu:#607070;--bd:rgba(0,0,0,.1);}
+:root{--arscale:1;--uibright:1;--arf:'Noto Sans Arabic','Noto Naskh Arabic','Geeza Pro','Al Nile','Droid Arabic Naskh','Segoe UI',Tahoma,sans-serif;--c:#2A1A5C;--ink:#0D0B09;--cr:#F6F4F0;--sa:#E8E0D0;--mu:#607070;--bd:rgba(0,0,0,.1);}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 body{font-family:'Inter',sans-serif;background:var(--cr);color:var(--ink);}
 .topbar{background:linear-gradient(135deg,var(--c),#0C0C18);padding:16px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid rgba(255,255,255,.15);transition:background .3s;}
@@ -264,6 +264,62 @@ body.dark .rvbox{background:#1E1E28;}
 .sfy{background:#2E7D4F;color:#fff;}
 .sfn{background:#B4474E;color:#fff;}
 .kbd{display:inline-block;border:1px solid var(--bd);border-radius:4px;padding:0 4px;font-size:.6rem;font-family:ui-monospace,monospace;opacity:.8;}
+
+/* ===== Handy-Optimierung ===== */
+html{-webkit-text-size-adjust:100%;}
+body{overscroll-behavior-y:contain;}
+.stabs{touch-action:pan-x;}
+.wrap{padding:0 max(20px,env(safe-area-inset-left)) calc(56px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right));}
+.qsticky{padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+@media(hover:none){table.vt tbody tr:hover{background:transparent;}}
+
+@media(max-width:640px){
+  /* Eingabefelder >=16px: sonst zoomt iOS Safari beim Fokus hinein */
+  input,select,textarea,.cg-search,select.course-sel{font-size:16px !important;}
+  /* Tap-Ziele: Aktionen 48px, Chips in der Leiste 40px */
+  .qbtn,.sfy,.sfn,.sbchk,.sbsec{min-height:48px;font-size:.88rem;padding:12px 18px;border-radius:10px;}
+  .qopt{min-height:52px;display:flex;align-items:center;justify-content:center;padding:12px 10px;}
+  .stabs .sb,.resbar .sb{min-height:40px;display:inline-flex;align-items:center;font-size:.72rem;padding:8px 12px;}
+  .sh .sb,.vtabs .sb{min-height:42px;display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;padding:9px 14px;}
+  .spk{min-height:38px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;}
+  /* Aktionsleiste unten als durchgehendes Band in Daumenhoehe */
+  .qsticky{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px;
+           background:linear-gradient(to top,rgba(0,0,0,.42) 55%,rgba(0,0,0,0));border-radius:0 0 11px 11px;}
+  .selfrow{gap:10px;}
+  .selfrow .sfy,.selfrow .sfn{flex:1;}
+  .sbrow{gap:8px;}
+  .sbrow .sbchk{flex:1 1 100%;}
+  .sbrow .sbsec{flex:1;}
+  /* Heatmap-Zellen bleiben tippbar */
+  .hm-cell{width:10px;height:10px;}
+  .hm-grid{grid-template-rows:repeat(7,10px);gap:2px;}
+  .hm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+}
+
+/* Sehr schmale Geraete (<=380px) */
+@media(max-width:380px){
+  .wrap{padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right));}
+  .qar{font-size:1.7rem;}
+  .qsent{font-size:1.35rem;line-height:1.85;}
+  .ban-ar{font-size:1.45rem;}
+  table.vt{font-size:.78rem;}
+  .vt td{padding:7px 8px;}
+  .bfs{gap:7px;}
+  .qpanel{padding:11px;}
+  .qsticky{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;}
+}
+
+/* Querformat auf flachen Bildschirmen: Hoehe sparen */
+@media(orientation:landscape) and (max-height:500px){
+  .ban{padding:9px 12px;}
+  .bfs{display:none;}
+  .qar{font-size:1.6rem;margin:2px 0;}
+  .qsent{font-size:1.25rem;line-height:1.7;margin:3px 0;}
+  .qpanel{padding:10px;margin:6px 0;}
+  .qopts{grid-template-columns:1fr 1fr;}
+  .qbtn,.sfy,.sfn,.sbchk,.sbsec{min-height:42px;padding:9px 16px;}
+  .qopt{min-height:44px;}
+}
 </style>
 </head>
 <body style="filter:brightness(var(--uibright,1))">
@@ -307,7 +363,7 @@ body.dark .rvbox{background:#1E1E28;}
 </div>
 <div id="dailyQuizView" style="display:none"></div>
 <div id="courseGridView" style="display:none"></div>
-<div id="app"></div>
+<div id="app"><div id="bootmsg" style="padding:46px 10px;text-align:center;color:var(--mu);font-size:.9rem"><div style="font-family:var(--arf);font-size:2rem;color:var(--c);margin-bottom:10px">&#1593;&#1585;&#1576;&#1610;</div>Kurse werden geladen ...</div></div>
 </div>
 <footer><span class="arf" id="fa"></span><span id="footmeta"></span></footer>
 
@@ -875,8 +931,10 @@ function ren(){
   if(!rr[sec])sec='text';
   // Nur die aktive Sektion bauen: schneller und kein Sprung in der Scrollposition
   h+='<div class="sc on">'+rr[sec]()+'</div>';
+  var _sy=window.scrollY||window.pageYOffset||0;
   document.getElementById('app').innerHTML=h;
   initSelect();
+  if(_sy>0){try{window.scrollTo(0,_sy);}catch(e){}}
 }
 // ---- Dialoge ----
 var dlgDe={};  // welche Dialoge zeigen die Uebersetzung
@@ -939,6 +997,7 @@ function dlgQuizAnswer(ch){
   if(dqd.answered)return;
   dqd.answered=true;dqd.chosen=ch;
   var q=dqd.q[dqd.idx];
+  buzz(ch===q.correct);
   if(ch===q.correct){dqd.correct++;srsSetLevel('S:'+q.correct,3);}
   else {var dpos=Math.min(dqd.idx+4,dqd.q.length);dqd.q.splice(dpos,0,q);}
   ren();
@@ -1234,6 +1293,7 @@ function sbCheckNow(){
   if(sb.checked||sb.solved)return;
   sb.checked=true;sb.tried=(sb.tried||0)+1;
   var ok=sbBuiltStr(sb.ws,sb.perm,sb.chosen)===sbTargetStr(sb.ws);
+  buzz(ok);
   if(ok){
     sb.right=(sb.right||0)+1;
     srsSetLevel('S:'+sb.cur.ar,3);
@@ -1678,7 +1738,7 @@ function heatmapHtml(){
   var end=new Date(today);
   var dowEnd=(end.getDay()+6)%7;              // 0 = Montag
   end.setDate(end.getDate()+(6-dowEnd));      // bis Sonntag der laufenden Woche
-  var WEEKS=26;
+  var WEEKS=isPhone()?13:26;
   var start=new Date(end);start.setDate(start.getDate()-(WEEKS*7-1));
   var MON=['Jan','Feb','Mrz','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
   function key(d){return d.toISOString().slice(0,10);}
@@ -1707,7 +1767,7 @@ function heatmapHtml(){
     months+='<span>'+(mThis!==lastMon?MON[mThis]:'')+'</span>';
     if(mThis!==lastMon)lastMon=mThis;
   }
-  var h='<div class="sh">\uD83D\uDCC5 Lern-Heatmap \u00b7 letzte 26 Wochen</div>';
+  var h='<div class="sh">\uD83D\uDCC5 Lern-Heatmap \u00b7 letzte '+WEEKS+' Wochen</div>';
   h+='<div class="txtbox" style="padding:14px">';
   h+='<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:11px;font-size:.78rem">';
   h+='<div><strong style="font-size:1.15rem;color:'+C.bg+'">'+total+'</strong><div style="font-size:.66rem;color:var(--mu)">W\u00f6rter gelernt</div></div>';
@@ -1728,10 +1788,26 @@ function heatmapHtml(){
   h+='</div>';
   return h;
 }
+var statsAll=false;
+function toggleStatsAll(){statsAll=!statsAll;ren();window.scrollTo(0,0);}
+// Am Handy nur die relevanten Kurse zeigen: aktueller, angefangene, dann der Rest
+function statsPick(arr){
+  if(!isPhone()||statsAll)return arr.map(function(r){return r.html;}).join('');
+  var LIM=12,seen={},out=[];
+  function take(r){if(seen[r.ix]||out.length>=LIM)return;seen[r.ix]=1;out.push(r.html);}
+  arr.forEach(function(r){if(r.ix===cur)take(r);});
+  arr.forEach(function(r){if(r.pct>0&&!r.done)take(r);});
+  arr.forEach(function(r){if(!r.done)take(r);});
+  arr.forEach(take);
+  var rest=arr.length-out.length;
+  var h=out.join('');
+  if(rest>0)h+='<button class="sb" style="width:100%;margin-top:4px" onclick="toggleStatsAll()">Alle '+arr.length+' Kurse anzeigen ('+rest+' weitere)</button>';
+  return h;
+}
 function rStats(){
   var gv=0,gl=0;
-  var rows='';
-  COURSES.forEach(function(co){
+  var rowArr=[];
+  COURSES.forEach(function(co,_ci){
     var words=[];
     co.vocab.forEach(function(v){words.push(v.ar);});
     co.adj.forEach(function(a){words.push(a.masc);});
@@ -1741,28 +1817,29 @@ function rStats(){
     var pct=words.length?Math.round(ln/words.length*100):0;
     var cc=courseComplete(co);
     var badge=cc?'<span style="background:'+co.bg+';color:#fff;font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px">\u2713 ABGESCHLOSSEN</span>':'';
-    rows+='<div class="sc2" style="grid-template-columns:1fr"><div><div style="font-weight:600;font-size:.85rem;margin-bottom:5px">Tag '+co.day+' \u2013 '+e(co.topicDe)+badge+'</div><div style="background:#E8E0D0;border-radius:5px;height:11px;overflow:hidden"><div style="background:'+co.bg+';height:100%;width:'+pct+'%;transition:width .3s"></div></div><div style="font-size:.7rem;color:var(--mu);margin-top:4px">'+ln+' / '+words.length+' Woerter gelernt ('+pct+'%) \u00b7 S\u00e4tze: '+sqDoneCount(co)+'/'+co.sentences.length+'</div></div></div>';
+    rowArr.push({ix:_ci,pct:pct,done:cc,html:'<div class="sc2" style="grid-template-columns:1fr"><div><div style="font-weight:600;font-size:.85rem;margin-bottom:5px">Tag '+co.day+' \u2013 '+e(co.topicDe)+badge+'</div><div style="background:#E8E0D0;border-radius:5px;height:11px;overflow:hidden"><div style="background:'+co.bg+';height:100%;width:'+pct+'%;transition:width .3s"></div></div><div style="font-size:.7rem;color:var(--mu);margin-top:4px">'+ln+' / '+words.length+' Woerter gelernt ('+pct+'%) \u00b7 S\u00e4tze: '+sqDoneCount(co)+'/'+co.sentences.length+'</div></div></div>'});
   });
   var gp=gv?Math.round(gl/gv*100):0;
   var nDone=0;COURSES.forEach(function(co){if(courseComplete(co))nDone++;});
   // Satz-Quiz global stats
-  var totSent=0,doneSent=0,sqRows='';
-  COURSES.forEach(function(co){
+  var totSent=0,doneSent=0,sqArr=[];
+  COURSES.forEach(function(co,_cj){
     var dc=sqDoneCount(co),tc=co.sentences.length;
     totSent+=tc;doneSent+=dc;
     var sp=tc?Math.round(dc/tc*100):0;
     var sb=(tc>0&&dc>=tc)?'<span style="background:'+co.bg+';color:#fff;font-size:.55rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px">\u2713</span>':'';
-    sqRows+='<div class="sc2" style="grid-template-columns:1fr"><div><div style="font-weight:600;font-size:.8rem;margin-bottom:5px">Tag '+co.day+' \u2013 '+e(co.topicDe)+sb+'</div><div style="background:#E8E0D0;border-radius:5px;height:9px;overflow:hidden"><div style="background:'+co.bg+';height:100%;width:'+sp+'%;transition:width .3s"></div></div><div style="font-size:.68rem;color:var(--mu);margin-top:4px">'+dc+' / '+tc+' S\u00e4tze gemeistert ('+sp+'%)</div></div></div>';
+    sqArr.push({ix:_cj,pct:sp,done:(tc>0&&dc>=tc),html:'<div class="sc2" style="grid-template-columns:1fr"><div><div style="font-weight:600;font-size:.8rem;margin-bottom:5px">Tag '+co.day+' \u2013 '+e(co.topicDe)+sb+'</div><div style="background:#E8E0D0;border-radius:5px;height:9px;overflow:hidden"><div style="background:'+co.bg+';height:100%;width:'+sp+'%;transition:width .3s"></div></div><div style="font-size:.68rem;color:var(--mu);margin-top:4px">'+dc+' / '+tc+' S\u00e4tze gemeistert ('+sp+'%)</div></div></div>'});
   });
   var sgp=totSent?Math.round(doneSent/totSent*100):0;
   var h=heatmapHtml();
   h+='<div class="sh" style="margin-top:22px">Statistik</div>';
   h+='<div class="oinf" style="color:'+C.bg+';border-left:3px solid '+C.bg+'55;font-size:.85rem"><strong>Gesamt: '+gl+' / '+gv+' Woerter gelernt ('+gp+'%)</strong> &middot; '+nDone+' / '+COURSES.length+' Kurse abgeschlossen</div>';
   h+='<div style="font-weight:700;font-size:.82rem;margin:6px 0 10px">Vokabeln, Adjektive & Verben</div>';
-  h+='<div class="sgrid">'+rows+'</div>';
+  h+='<div class="sgrid">'+statsPick(rowArr)+'</div>';
   h+='<div style="font-weight:700;font-size:.82rem;margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--bd)">Satz-Quiz Fortschritt</div>';
   h+='<div class="oinf" style="color:'+C.bg+';border-left:3px solid '+C.bg+'55;font-size:.82rem;margin-bottom:10px"><strong>Gesamt: '+doneSent+' / '+totSent+' S\u00e4tze gemeistert ('+sgp+'%)</strong></div>';
-  h+='<div class="sgrid">'+sqRows+'</div>';
+  h+='<div class="sgrid">'+statsPick(sqArr)+'</div>';
+  if(isPhone()&&statsAll)h+='<button class="sb" style="width:100%;margin-top:10px" onclick="toggleStatsAll()">Liste wieder k\u00fcrzen</button>';
   h+='<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap">';
   h+='<button class="sb" style="background:'+C.bg+';color:#fff;border-color:'+C.bg+'" onclick="doExport()">\u2B07 Lernstand exportieren</button>';
   h+='<button class="sb" onclick="document.getElementById(\'impF\').click()">\u2B06 Lernstand importieren</button>';
@@ -1962,6 +2039,8 @@ function srsAddDays(dstr,n){var t=new Date(dstr+'T00:00:00');t.setDate(t.getDate
 function srsLoad(){try{return JSON.parse(localStorage.getItem('srs_v1')||'{}');}catch(e){return {};}}
 function srsSave(s){try{localStorage.setItem('srs_v1',JSON.stringify(s));}catch(e){}scheduleBackup();}
 // Manuell als gelernt markiert -> direkt auf Stufe 3 (Wiederholung nach 7 Tagen)
+function isPhone(){try{return window.matchMedia('(max-width:640px)').matches;}catch(e){return false;}}
+function buzz(ok){try{if(navigator.vibrate)navigator.vibrate(ok?18:[12,55,12]);}catch(e){}}
 function srsSetLevel(key,lv){
   if(!key)return;
   var s=srsLoad();var e=s[key];
@@ -2472,6 +2551,7 @@ function dqAnswer(chosen){
   dqApply(chosen===q0.correct);
 }
 function dqApply(ok){
+  buzz(ok);
   var q=dq.q[dq.idx];
   var ar=q.type==='cloze'?q.correct:(q.dir==='ar2de'?q.prompt:q.correct);
   if(q.need===undefined)q.need=1;if(q.cc===undefined)q.cc=0;
@@ -2621,7 +2701,7 @@ document.addEventListener('click',function(ev){
   if(t.closest&&t.closest('[data-qw]')){quizWeak=!quizWeak;quiz={};ren();return;}
   if(t.dataset && t.dataset.qm){quizMode=t.dataset.qm;quiz={};ren();return;}
   if(t.classList && t.classList.contains('qopt') && t.dataset.sqo!==undefined && !sq.answered){
-    sq.answered=true;sq.chosen=t.dataset.sqo;
+    sq.answered=true;sq.chosen=t.dataset.sqo;buzz(sq.chosen===sq.q.correct);
     if(sq.chosen===sq.q.correct){
       sq.correct_count=(sq.correct_count||0)+1;
       if(sq.q&&sq.q.fullAr){markSQDone(C.day,sq.q.fullAr);bumpDaily();srsSetLevel('S:'+sq.q.fullAr,3);}
@@ -2632,7 +2712,7 @@ document.addEventListener('click',function(ev){
     ren();return;
   }
   if(t.classList && t.classList.contains('qopt') && t.dataset.o!==undefined && sec==='quiz' && !quiz.answered){
-    quiz.answered=true;quiz.chosen=t.dataset.o;
+    quiz.answered=true;quiz.chosen=t.dataset.o;buzz(quiz.chosen===quiz.correct);
     if(quiz.chosen===quiz.correct){
       quiz.correct_count=(quiz.correct_count||0)+1;
       if(quiz.q&&!lrn[quiz.q.ar]){lrn[quiz.q.ar]=true;sl();bumpDaily();}

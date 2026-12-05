@@ -2552,7 +2552,7 @@ function srsWordStats(){
 function dqBuild(){
   var saved=null;
   try{saved=JSON.parse(localStorage.getItem(dqTodayKey())||'null');}catch(e){}
-  if(saved&&saved.q&&saved.q.length&&saved.mastered!==undefined&&saved.srs===true){dq=saved;return;}
+  if(saved&&saved.q&&saved.q.length&&saved.mastered!==undefined&&saved.srs===true){dq=saved;dqCapSaved();return;}
   var bank=dqBank();
   var qs=[];
   // target mix out of 200: 90 vocab(=vocab+adj+verb base), 60 conjugations, 50 cloze
@@ -2590,8 +2590,8 @@ function dqBuild(){
     return {type:'cloze',dlg:!!item.dlg,disp:disp.join(' '),de:item.s.de,correct:correct,opts:opts,day:item.day};
   }
   // SRS-Tagesziel: 80 Woerter aus allen Lektionen (faellige Wiederholungen zuerst, dann neue)
-  // Kein Deckel mehr: alles, was heute faellig ist, kommt in EIN Quiz.
-  var TARGET=80;
+  // Deckel: hoechstens DQ_MAX (100) Abfragen pro Tag. Was nicht reinpasst, bleibt faellig fuer morgen.
+  var TARGET=70;
   var srs=srsLoad();var today=srsToday();
   var words=vocabBase.concat(conj);
   // Duplikate (gleiches arabisches Wort) entfernen
@@ -2612,7 +2612,8 @@ function dqBuild(){
   // zukuenftige nach Faelligkeit sortieren (frueheste zuerst) als Notreserve
   function _sk(w){return ((w.kind==='adj'||w.kind==='adjf')?'A:':'')+w.ar;}
   future.sort(function(a,b){return srs[_sk(a)].due<srs[_sk(b)].due?-1:1;});
-  if(due.length>TARGET)TARGET=due.length;
+  // am laengsten ueberfaellige und schwaechste zuerst
+  due.sort(function(a,b){var ea=srs[_sk(a)],eb=srs[_sk(b)];if(ea.due!==eb.due)return ea.due<eb.due?-1:1;return (ea.lv||0)-(eb.lv||0);});
   var picked=due.slice(0,TARGET);
   if(picked.length<TARGET)picked=picked.concat(fresh.slice(0,TARGET-picked.length));
   if(picked.length<TARGET)picked=picked.concat(future.slice(0,TARGET-picked.length));
@@ -2628,7 +2629,9 @@ function dqBuild(){
       .filter(function(w){return !inPick[_sk(w)];});
     var addA=adjPool.slice(0,needA);
     if(addA.length){
-      // Platz schaffen: die zuletzt gewaehlten NICHT-Adjektive weichen
+      // Platz schaffen: die zuletzt gewaehlten NICHT-Adjektive weichen (Gesamtzahl bleibt gleich)
+      var drop=Math.max(0,picked.length+addA.length-TARGET);
+      for(var _di=picked.length-1;_di>=0&&drop>0;_di--){if(!_isAdj(picked[_di])){picked.splice(_di,1);drop--;}}
       picked=picked.concat(addA);
       dqShuffle(picked);
     }
@@ -2646,7 +2649,7 @@ function dqBuild(){
   _ord.slice(0,Math.round(_ord.length/2)).forEach(function(it){it.recall=true;});
   // zusaetzlich 30 Lueckentexte aus Saetzen UND Meinungen (SRS-gesteuert, Schluessel 'S:'+Satz).
   // Davon sind 15 Plaetze fuer die Dialog-Kurse reserviert (Floskeln, Suffixe, Redewendungen).
-  var STARGET=30, SDLG=15;
+  var STARGET=Math.max(0,DQ_MAX-picked.length), SDLG=Math.min(15,STARGET);
   // auch hier: alle faelligen Saetze in denselben Durchgang
   function _srsSplit(list){
     var d=[],f=[],u=[];
@@ -2665,12 +2668,7 @@ function dqBuild(){
   var takenS={};sPicked.forEach(function(it){takenS['S:'+it.s.ar]=1;});
   var restRanked=_srsSplit(bank.sent).filter(function(it){return !takenS['S:'+it.s.ar];});
   sPicked=sPicked.concat(restRanked.slice(0,Math.max(STARGET-sPicked.length,0)));
-  // alle heute faelligen Saetze gehoeren in denselben Durchgang
-  var _inS={};sPicked.forEach(function(it){_inS['S:'+it.s.ar]=1;});
-  bank.sent.forEach(function(it){
-    var k='S:'+it.s.ar;var en=srs[k];
-    if(en&&en.due<=today&&!_inS[k]){_inS[k]=1;sPicked.push(it);}
-  });
+  sPicked=sPicked.slice(0,STARGET);
   // Ein Teil der Satzaufgaben wird Satzbau (Produktion) statt Lueckentext (Wiedererkennen)
   var _buildOk=sPicked.filter(function(it){var w=sbWords(it.s.ar);return w.length>=4&&w.length<=10;});
   dqShuffle(_buildOk);
@@ -2697,6 +2695,22 @@ function dqBuild(){
   qs.forEach(function(it,ix){it.qid=ix;it.cc=0;it.need=1;});
   dq={q:qs,idx:0,correct:0,answered:false,chosen:null,date:new Date().toISOString().slice(0,10),baseTotal:qs.length,mastered:0,srs:true,blockBase:0,revealed:false};
   try{localStorage.setItem(dqTodayKey(),JSON.stringify({q:dq.q,idx:0,correct:0,date:dq.date}));}catch(e){}
+}
+var DQ_MAX=100;
+// ein bereits gespeichertes Tagesquiz mit mehr als DQ_MAX Eintraegen auf DQ_MAX kuerzen (Erledigtes bleibt)
+function dqCapSaved(){
+  if(!dq||!dq.q||(dq.baseTotal||0)<=DQ_MAX)return;
+  var done={},nDone=0;
+  dq.q.forEach(function(x){if(x.cc>=(x.need||1)&&!done[x.qid]){done[x.qid]=1;nDone++;}});
+  var allow=Math.max(0,DQ_MAX-nDone),keepOpen={},nOpen=0,out=[];
+  dq.q.forEach(function(x,i){
+    if(i<dq.idx||done[x.qid]){out.push(x);return;}
+    if(!keepOpen[x.qid]){if(nOpen>=allow)return;keepOpen[x.qid]=1;nOpen++;}
+    out.push(x);
+  });
+  dq.q=out;dq.baseTotal=nDone+nOpen;
+  if(dq.idx>dq.q.length)dq.idx=dq.q.length;
+  dqSave();
 }
 function dqSave(){try{localStorage.setItem(dqTodayKey(),JSON.stringify({q:dq.q,idx:dq.idx,correct:dq.correct,date:dq.date,baseTotal:dq.baseTotal,mastered:dq.mastered,srs:dq.srs,blockBase:dq.blockBase||0}));}catch(e){}}
 // ---- Startbildschirm "Heute": was ist faellig, wo liegt der Schwerpunkt ----
@@ -2843,7 +2857,7 @@ function renderDQIntro(){
     var t,sub,btn;
     if(running){t='Tagesquiz l\u00e4uft';sub=sv.mastered+' von '+sv.baseTotal+' erledigt';btn='Fortsetzen';}
     else if(doneToday){t='Heute geschafft \ud83c\udf89';sub='Alle '+sv.baseTotal+' Eintr\u00e4ge erledigt';btn='Trotzdem weiter\u00fcben';}
-    else if(due>0){t=due+' Eintr\u00e4ge f\u00e4llig';sub=st.dueW+' W\u00f6rter \u00b7 '+st.dueS+' S\u00e4tze \u00b7 in einem Durchgang';btn='Tagesquiz starten';}
+    else if(due>0){t=due+' Eintr\u00e4ge f\u00e4llig';sub=(due>DQ_MAX?'heute '+DQ_MAX+' davon \u00b7 Rest folgt morgen':st.dueW+' W\u00f6rter \u00b7 '+st.dueS+' S\u00e4tze')+' \u00b7 max. '+DQ_MAX+' Abfragen';btn='Tagesquiz starten';}
     else {t='Nichts f\u00e4llig';sub='Neues Material \u00fcben';btn='Neues \u00fcben';}
     if(primary){
       var h2='<div class="ovhero" style="background:linear-gradient(135deg,'+bg+'F0,'+bg+'A0)"><div class="ovk">Wiederholen</div><div class="ovt">'+t+'</div><div class="ovs">'+sub+'</div>';
